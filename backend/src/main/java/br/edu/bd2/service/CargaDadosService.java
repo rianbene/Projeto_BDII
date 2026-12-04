@@ -34,11 +34,11 @@ public class CargaDadosService {
     public void executarCarga() {
         Long qtdVendasExistentes = em.createQuery("SELECT COUNT(v) FROM Venda v", Long.class).getSingleResult();
         if (qtdVendasExistentes > 0) {
-            System.out.println("[ETL] O banco já possui " + qtdVendasExistentes + " vendas cadastradas. Carga ignorada para evitar duplicidade.");
+            System.out.println("[CARGA] O banco já possui " + qtdVendasExistentes + " vendas cadastradas. Carga ignorada para evitar duplicidade.");
             return;
         }
 
-        System.out.println("[ETL] Iniciando carga de dados simulados no PostgreSQL...");
+        System.out.println("[CARGA] Iniciando carga de dados simulados no PostgreSQL...");
         Random random = new Random(42);
 
         // 1. DEPARTAMENTOS (5)
@@ -171,7 +171,7 @@ public class CargaDadosService {
         }
 
         em.flush();
-        System.out.println("[ETL] Cadastros base concluídos. Gerando 2.000 vendas...");
+        System.out.println("[CARGA] Cadastros base concluídos. Gerando 2.000 vendas...");
 
         FormaPagamento[] formasPagamento = FormaPagamento.values();
         for (int i = 1; i <= 2000; i++) {
@@ -182,7 +182,7 @@ public class CargaDadosService {
 
             Venda venda = new Venda(cliente, unidade, funcionario, dataVenda);
             if (i % 10 == 0) {
-                venda.setObservacao("Venda gerada via carga ETL #" + i);
+                venda.setObservacao("Venda gerada via carga #" + i);
             }
 
             int qtdItens = 1 + random.nextInt(4); // 1 a 4 itens por venda
@@ -214,12 +214,12 @@ public class CargaDadosService {
                 unidades = em.createQuery("SELECT u FROM UnidadeFarmacia u", UnidadeFarmacia.class).getResultList();
                 funcionarios = em.createQuery("SELECT f FROM Funcionario f", Funcionario.class).getResultList();
                 medicamentos = em.createQuery("SELECT m FROM Medicamento m", Medicamento.class).getResultList();
-                System.out.println("[ETL] " + i + " / 2.000 vendas persistidas...");
+                System.out.println("[CARGA] " + i + " / 2.000 vendas persistidas...");
             }
         }
 
         em.flush();
-        System.out.println("[ETL] Carga concluída com sucesso! 2.000 vendas inseridas no banco.");
+        System.out.println("[CARGA] Carga concluída com sucesso! 2.000 vendas inseridas no banco.");
     }
 
     private Date gerarDataAleatoria(Random random, int anoInicio, int anoFim) {
